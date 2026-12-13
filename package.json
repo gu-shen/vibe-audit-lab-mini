@@ -1,0 +1,18 @@
+{
+  "name": "vibe-audit-lab-mini",
+  "version": "0.1.0",
+  "private": true,
+  "description": "教学靶场：故意包含5个真实缺陷的 Next.js/Supabase/Stripe 演示应用（全部示例掩码值，无真实密钥）",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "stripe": "^16.12.0"
+  }
+}
