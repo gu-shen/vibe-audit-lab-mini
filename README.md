@@ -40,3 +40,21 @@ app/                    Next.js App Router 页面与 API 路由
 lib/                    数据模拟层与（含缺陷的）Supabase 客户端
 supabase/migrations/    含缺陷的 SQL Schema（VULN-1/2/4/5 的静态证据）
 ```
+
+## Want the same audit on your app?
+
+This lab is free and always will be. What is paid is running the same audit on **your** application — a real AI-built app (Lovable / Bolt / Supabase stack) heading toward real users.
+
+Three fixed tiers, **audit only — no fixes included**:
+
+| Tier | Price | Turnaround | What you get |
+|---|---|---|---|
+| Starter | $299 | 48–72h | Full-repo audit, prioritized fix list, "doesn't need fixing" list |
+| Standard | $390 | 72h | Starter + hands-on two-role privilege testing, every P0/P1 with reproduction steps and fix effort estimates |
+| Advanced | $490 | 96h | Standard + one re-verification pass after fixes, 7 days of written Q&A |
+
+- **30-day full credit**: if you proceed with a fix package within 30 days, the audit fee is deducted from it in full.
+- **No lock-in**: everything delivered is yours — the report, the checklists, the reproduction steps. You won't need me to understand or fix your own app.
+- **Written only**: all communication in writing, so scope, findings and terms stay on record.
+
+Booking and payment go through the Upwork Project Catalog (escrow-protected): [A security and launch audit of your Lovable or Bolt app](https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2122387275739592423)
