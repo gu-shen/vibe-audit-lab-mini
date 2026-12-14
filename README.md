@@ -57,4 +57,4 @@ Three fixed tiers, **audit only — no fixes included**:
 - **No lock-in**: everything delivered is yours — the report, the checklists, the reproduction steps. You won't need me to understand or fix your own app.
 - **Written only**: all communication in writing, so scope, findings and terms stay on record.
 
-Booking and payment go through the Upwork Project Catalog (escrow-protected): [A security and launch audit of your Lovable or Bolt app](https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2122387275739592423)
+Booking and payment go through the Upwork Project Catalog (escrow-protected): [A security and launch audit of your Lovable or Bolt app](https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2129181513847433712)
