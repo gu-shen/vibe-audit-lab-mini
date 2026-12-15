@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Ship-Day Self-Check — a free pre-launch security walkthrough for AI-built apps</title>
+<!--
+  Vibe Self-Check — single-file, fully client-side.
+  No backend, no sign-up, no analytics, no network calls.
+  Nothing you type or check leaves this browser tab.
+-->
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1c232d;
+    --line: #2a323d;
+    --text: #e6e9ee;
+    --muted: #9aa4b0;
+    --accent: #e8b04b;
+    --accent-dim: #8a6a2c;
+    --green: #4ec98f;
+    --red: #e06666;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 80px; }
+  header.hero { padding: 72px 0 32px; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 18px; font-weight: 700; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 0 8px; }
+  .privacy-note { font-size: 13.5px; color: var(--muted); font-family: var(--mono); margin-top: 18px; }
+
+  .half-map {
+    border: 1px solid var(--accent-dim);
+    background: linear-gradient(180deg, rgba(232,176,75,.09), rgba(232,176,75,.03));
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 28px 0 8px;
+  }
+  .half-map .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .half-map p { margin: 0; font-size: 17px; font-weight: 550; }
+  .half-map p + p { margin-top: 10px; font-weight: 400; font-size: 15px; color: var(--muted); }
+
+  nav.toc {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 36px 0 8px; padding: 0;
+  }
+  nav.toc a {
+    font-family: var(--mono); font-size: 13px;
+    color: var(--text); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; background: var(--panel);
+  }
+  nav.toc a:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+  section.block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 30px 30px 26px;
+    margin-top: 36px;
+  }
+  section.block h2 { margin: 0 0 6px; font-size: 23px; }
+  section.block .why { color: var(--muted); font-size: 15px; margin: 0 0 20px; }
+
+  .step {
+    display: flex; gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .step:first-of-type { border-top: none; }
+  .step .n {
+    flex: 0 0 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .step .body { flex: 1; min-width: 0; }
+  .step .body p { margin: 0 0 6px; }
+  .step .body p:last-child { margin-bottom: 0; }
+
+  code, .code {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+    color: #f0d9a8;
+    white-space: nowrap;
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    background: #0a0d12;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 10px 0;
+    color: #c9d4e0;
+  }
+  pre .c { color: #5f6b7a; }
+  pre .k { color: var(--accent); }
+
+  .checklist { list-style: none; margin: 14px 0 0; padding: 0; }
+  .checklist li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-2);
+    margin-bottom: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checklist li:hover { border-color: #3a4450; }
+  .checklist li input { margin-top: 5px; accent-color: var(--green); width: 16px; height: 16px; flex: 0 0 auto; cursor: pointer; }
+  .checklist li.done { opacity: .55; }
+  .checklist li.done .txt { text-decoration: line-through; }
+  .checklist .txt b { font-weight: 600; }
+  .checklist .txt small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+
+  .verdict {
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #0a0d12;
+  }
+  .verdict.pass { border-color: rgba(78,201,143,.4); color: var(--green); }
+  .verdict.fail { border-color: rgba(224,102,102,.45); color: var(--red); }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--panel-2);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+    font-size: 14.5px;
+    color: #d6dde5;
+  }
+
+  /* paid section */
+  section.paid {
+    margin-top: 52px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1a1712, #14171d);
+    padding: 34px 30px 30px;
+  }
+  section.paid h2 { margin: 0 0 8px; font-size: 24px; }
+  section.paid .sub { color: var(--muted); margin: 0 0 22px; max-width: 620px; }
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .tier {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 18px 18px 14px;
+  }
+  .tier .name { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .tier .price { font-size: 30px; font-weight: 700; margin: 6px 0 2px; }
+  .tier .tat { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .tier ul { margin: 0; padding-left: 18px; font-size: 14px; color: #c9d4e0; }
+  .tier li { margin-bottom: 5px; }
+  .terms { font-size: 14.5px; color: #c9d4e0; margin: 0 0 22px; }
+  .terms li { margin-bottom: 7px; }
+  .terms b { color: var(--text); }
+  a.cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #14100a;
+    font-weight: 650;
+    font-size: 16px;
+    text-decoration: none;
+    padding: 13px 26px;
+    border-radius: 10px;
+  }
+  a.cta:hover { filter: brightness(1.08); }
+  .cta-note { font-size: 13px; color: var(--muted); margin-top: 12px; font-family: var(--mono); }
+
+  footer { margin-top: 48px; font-size: 13px; color: #5f6b7a; font-family: var(--mono); }
+  @media (max-width: 560px) {
+    section.block, section.paid { padding: 22px 18px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+    code, .code { white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Ship-Day Self-Check · free · runs entirely in this tab</div>
+    <h1>Before you launch, spend one honest hour on these three checks.</h1>
+    <p class="lede">A hands-on walkthrough for apps built fast — Lovable, Bolt, v0, Cursor, a Supabase backend, a Stripe checkout. No sign-up, no upload. Your code stays on your machine; this page has no server to send it to.</p>
+    <p class="privacy-note">// zero backend · zero analytics · zero data collection · works offline</p>
+
+    <div class="half-map">
+      <div class="label">Read this first — half a map</div>
+      <p>This is a self-check, not a security guarantee. Passive checks can't see everything (RLS behavior, business logic). We offer a full human audit.</p>
+      <p>Three checks catch the mistakes that show up most often in AI-built apps. They will not prove your app is safe — nobody's checklist can. If these pass, you've cleared the floor, not the ceiling.</p>
+    </div>
+
+    <nav class="toc">
+      <a href="#rls">1 · RLS two-role cross-test</a>
+      <a href="#bundle">2 · Secrets in the browser bundle</a>
+      <a href="#webhook">3 · Webhook idempotency</a>
+      <a href="#paid">Full human audit →</a>
+    </nav>
+  </header>
+
+  <!-- ============ 1. RLS ============ -->
+  <section class="block" id="rls">
+    <h2>1 · The two-role RLS cross-test</h2>
+    <p class="why">Row Level Security that exists but was never tested with two real users is a hope, not a control. This is the single most common P0 in AI-built apps: user A opens user B's data by guessing an ID. Do this on a <b>test</b> Supabase project, not production.</p>
+
+    <div class="step"><div class="n">1</div><div class="body">
+      <p><b>Spin up two throwaway users.</b> In your own app (pointed at the test project), sign up as <code>alice@test.dev</code>, then in a second browser profile or incognito window sign up as <code>bob@test.dev</code>. Two real sessions, two real JWTs — that's the whole point.</p>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div class="body">
+      <p><b>Give Alice something private.</b> Logged in as Alice, create a row in every table your app writes to — a note, a profile, an order, an uploaded file. Copy each row's <code>id</code> from the Supabase table editor.</p>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div class="body">
+      <p><b>Try to read it as Bob.</b> In Bob's session, open your app's dev tools console and run a direct query against each table, using Alice's IDs:</p>
+      <pre>const { data, error } = await supabase
+  .from(<span class="k">'notes'</span>)
+  .select(<span class="k">'*'</span>)
+  .eq(<span class="k">'id'</span>, <span class="k">'alice-row-id-here'</span>);
+console.log(data, error);</pre>
+      <p>The only acceptable result is <code>data: []</code> or a permission error — for <b>every</b> table. If Bob sees Alice's row, that table's RLS is off or its policy is wrong. Stop; that's a P0.</p>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div class="body">
+      <p><b>Try to write as Bob.</b> Same idea, uglier: <code>update</code> and <code>delete</code> Alice's row from Bob's session, and <code>insert</code> a row with <code>user_id</code> set to Alice's ID. Read policies and write policies are separate — plenty of apps lock one and forget the other.</p>
+    </div></div>
+
+    <div class="step"><div class="n">5</div><div class="body">
+      <p><b>Hunt the bypasses.</b> In Supabase: SQL Editor → search your migrations for <code>security definer</code> functions. Each one runs with the function owner's rights and silently steps around RLS — it's only safe if its first lines verify who's calling. Then check Storage: any bucket marked <b>public</b> is listable and downloadable by anyone who guesses the URL pattern. Private buckets, signed URLs.</p>
+    </div></div>
+
+    <ul class="checklist" data-store="rls">
+      <li><input type="checkbox"><span class="txt"><b>Two real test accounts created</b><small>Separate sessions, not the same JWT replayed.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Cross-read attempt on every table returned nothing</b><small>Bob's session, Alice's IDs. Empty or denied — never the data.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Cross-write and cross-delete attempts denied</b><small>Including insert with a spoofed user_id.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Every SECURITY DEFINER function checks its caller</b><small>Or you can write down why each one is safe.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>No public storage buckets holding user files</b><small>Public means anonymous list + download. Checked by hand.</small></span></li>
+    </ul>
+    <div class="verdict" data-verdict="rls">0 / 5 checked</div>
+  </section>
+
+  <!-- ============ 2. Bundle secrets ============ -->
+  <section class="block" id="bundle">
+    <h2>2 · Is a secret key sitting in your front-end bundle?</h2>
+    <p class="why">Anything that reaches the browser is public — <code>.env</code> files, "server-only" variables, comments, all of it, once a bundler inlines it. One <code>service_role</code> key in your JS and your database is open to the world, RLS included. Two minutes to check, no excuses.</p>
+
+    <div class="step"><div class="n">1</div><div class="body">
+      <p><b>Search the code before it ships.</b> From your repo root:</p>
+      <pre>grep -rn -E <span class="k">"sk_live_|sk_test_|rk_live_|service_role|AKIA[0-9A-Z]{16}|eyJ"</span> \
+  --include=<span class="k">"*.{js,jsx,ts,tsx,json,env,html}"</span> . | grep -v node_modules</pre>
+      <p>Hits you want to see: none. Example-looking strings like <code>sk_live_4eC3…9x</code> (masked placeholder) still count as hits until you've confirmed they're not real.</p>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div class="body">
+      <p><b>Search what actually ships.</b> Source code lies by omission — the bundle is the truth. Build for production, then:</p>
+      <pre><span class="c"># Next.js / Vite / CRA — wherever the build lands</span>
+grep -rn -E <span class="k">"sk_live_|service_role|AKIA[0-9A-Z]{16}"</span> .next/ dist/ build/ 2&gt;/dev/null</pre>
+      <p>No match doesn't mean safe by itself — env vars get inlined with mangled names — so:</p>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div class="body">
+      <p><b>Check the live page like an attacker would.</b> Open your deployed site → DevTools → Sources → Cmd/Ctrl-Shift-F → search, one at a time: <code>sk_</code>, <code>service_role</code>, <code>AKIA</code>, <code>eyJ</code>, <code>-----BEGIN</code>. A Supabase <b>anon</b> key in the bundle is normal. A <b>service_role</b> key is a breach in progress — rotate it immediately in the Supabase dashboard, then find out how it leaked.</p>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div class="body">
+      <p><b>Automate the boring part.</b> We run a small local scanner for this in every audit — <code>audit_tool.py</code> (local only, no network, prints masked values so it never echoes a real secret):</p>
+      <pre>python3 audit_tool.py scan /path/to/your/repo</pre>
+      <p>It flags suspect keys line by line, lists your <code>.env</code> files and whether <code>.gitignore</code> actually ignores them, and collects SQL files that mention RLS for manual review. It generates an evidence table — a human still reads every line.</p>
+    </div></div>
+
+    <div class="callout">Found a real key in the bundle? Rotating it is step one, not the fix. Assume it was copied the minute it deployed: check your Stripe/Supabase logs for usage you don't recognize.</div>
+
+    <ul class="checklist" data-store="bundle">
+      <li><input type="checkbox"><span class="txt"><b>Repo search is clean</b><small>grep for sk_live_ / service_role / AKIA / eyJ returned no real keys.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Production build output is clean</b><small>Searched the built assets, not just the source.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Live site searched in DevTools</b><small>Sources panel, global search, same patterns.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>.env files exist locally but are gitignored</b><small>git check-ignore .env returns the path, not silence.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Git history checked too</b><small>A key committed then deleted is still public. git log -S "sk_live" --all</small></span></li>
+    </ul>
+    <div class="verdict" data-verdict="bundle">0 / 5 checked</div>
+  </section>
+
+  <!-- ============ 3. Webhooks ============ -->
+  <section class="block" id="webhook">
+    <h2>3 · Webhook idempotency, or "did I just charge them twice?"</h2>
+    <p class="why">Stripe (and every other webhook sender) will deliver the same event more than once — retries, timeouts, your deploy restarting mid-request. It also lets anyone POST to your endpoint and pretend to be Stripe unless you verify signatures. An unsigned, non-idempotent webhook handler is how accounts get credited twice and orders ship that were never paid for.</p>
+
+    <div class="step"><div class="n">1</div><div class="body">
+      <p><b>Signature verification first, everything else second.</b> Your handler must call <code>stripe.webhooks.constructEvent(rawBody, signature, webhookSecret)</code> before touching the payload. Three ways this goes wrong in AI-generated code: parsing the body as JSON before verifying (you must verify the <b>raw</b> body), the check being commented out "for local testing" and shipped that way, or the secret hardcoded instead of read from env. Reject anything that fails verification with a 400 and do nothing else with it.</p>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div class="body">
+      <p><b>De-duplicate on the event ID.</b> Every Stripe event has a unique <code>evt_…</code> ID. Before processing, record it; if you've seen it before, return 200 and stop. A database table with a unique constraint on the event ID is the boring, correct answer — an in-memory Set is not (it vanishes on every restart, which is exactly when retries arrive).</p>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div class="body">
+      <p><b>Make the side effect itself idempotent.</b> Deduplication reduces double-processing; it doesn't eliminate races. Wherever money or state changes, use idempotency keys (<code>Idempotency-Key</code> on outgoing Stripe calls) or make the operation naturally replay-safe: "set order #123 to paid" survives a replay; "add $50 to balance" does not.</p>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div class="body">
+      <p><b>Actually test a replay.</b> Five minutes with the Stripe CLI:</p>
+      <pre>stripe listen --forward-to localhost:3000/api/webhooks/stripe
+<span class="c"># in another shell, fire the same event twice:</span>
+stripe trigger checkout.session.completed
+stripe trigger checkout.session.completed</pre>
+      <p>Then look at your database: one credit, one order, one email — not two. Also try <code>curl</code>-ing your webhook URL with a hand-made JSON body. If the endpoint accepts it, signature verification isn't on.</p>
+    </div></div>
+
+    <ul class="checklist" data-store="webhook">
+      <li><input type="checkbox"><span class="txt"><b>Signature verified on the raw body, before parsing</b><small>constructEvent() or equivalent. A forged curl request gets a 400.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Webhook secret lives in env, not in code</b><small>And it's the webhook secret (whsec_…), not your API key.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Event IDs persisted and deduplicated</b><small>Unique constraint in the database, not a Set in memory.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>State changes are replay-safe</b><small>Idempotency keys on outgoing calls; set-don't-increment on your side.</small></span></li>
+      <li><input type="checkbox"><span class="txt"><b>Replayed the same event twice and verified one effect</b><small>stripe trigger ×2 → one credit, one order.</small></span></li>
+    </ul>
+    <div class="verdict" data-verdict="webhook">0 / 5 checked</div>
+  </section>
+
+  <!-- ============ paid ============ -->
+  <section class="paid" id="paid">
+    <h2>Checked everything and still not sure? That's the honest answer.</h2>
+    <p class="sub">These three checks are the floor. What they can't reach — real two-role attacks across every endpoint, business-logic abuse, auth edge cases, the things that only break when a human tries to break them — is what a full audit is for. We audit AI-built apps (Lovable / Bolt / Supabase stacks) before they meet real users.</p>
+
+    <div class="tiers">
+      <div class="tier">
+        <div class="name">Starter</div>
+        <div class="price">$299</div>
+        <div class="tat">48–72h turnaround</div>
+        <ul>
+          <li>Full-repo audit</li>
+          <li>Prioritized fix list</li>
+          <li>"Doesn't need fixing" list</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="name">Standard</div>
+        <div class="price">$390</div>
+        <div class="tat">72h turnaround</div>
+        <ul>
+          <li>Everything in Starter</li>
+          <li>Hands-on two-role privilege testing</li>
+          <li>Every P0/P1 with reproduction steps and fix effort estimates</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="name">Advanced</div>
+        <div class="price">$490</div>
+        <div class="tat">96h turnaround</div>
+        <ul>
+          <li>Everything in Standard</li>
+          <li>One re-verification pass after fixes</li>
+          <li>7 days of written Q&amp;A</li>
+        </ul>
+      </div>
+    </div>
+
+    <ul class="terms">
+      <li><b>Audit only — no fixes included.</b> You get the findings, the evidence, and the fix list. Implementation stays with you or your developer.</li>
+      <li><b>30-day full credit.</b> Proceed with a fix package within 30 days and the audit fee is deducted from it in full.</li>
+      <li><b>Written only.</b> All communication in writing, so scope, findings, and terms stay on record.</li>
+      <li><b>No lock-in.</b> Everything delivered is yours — the report, the checklists, the reproduction steps.</li>
+    </ul>
+
+    <a class="cta" href="https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2129181513847433712" rel="noopener noreferrer">Book the audit on Upwork →</a>
+    <p class="cta-note">// Project Catalog checkout, escrow-protected. That link is the only thing on this page that touches the network — and only when you click it.</p>
+  </section>
+
+  <footer>
+    vibe-selfcheck · single HTML file · no cookies, no analytics, no server<br>
+    checkbox state lives in your browser's local storage only — clear it any time, we never see it
+  </footer>
+</div>
+
+<script>
+// Purely client-side: checkbox state is kept in localStorage on THIS machine only.
+// No beacons, no fetch, no analytics — the page makes zero network requests.
+(function () {
+  function safeGet(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* file:// or private mode: state just won't persist */ }
+  }
+  document.querySelectorAll(".checklist").forEach(function (list) {
+    var key = "selfcheck:" + list.dataset.store;
+    var saved = safeGet(key);
+    var boxes = Array.prototype.slice.call(list.querySelectorAll("input[type=checkbox]"));
+    var verdict = document.querySelector('[data-verdict="' + list.dataset.store + '"]');
+    boxes.forEach(function (box, i) {
+      box.checked = !!saved[i];
+      box.closest("li").classList.toggle("done", box.checked);
+    });
+    function render() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      verdict.textContent = done + " / " + boxes.length + " checked";
+      verdict.classList.toggle("pass", done === boxes.length);
+      verdict.classList.toggle("fail", false);
+      if (done === boxes.length) {
+        verdict.textContent += " — section clear. Remember: clear here means the floor, not the ceiling.";
+      }
+      safeSet(key, boxes.map(function (b) { return b.checked; }));
+    }
+    boxes.forEach(function (box) {
+      box.addEventListener("change", function () {
+        box.closest("li").classList.toggle("done", box.checked);
+        render();
+      });
+    });
+    render();
+  });
+})();
+</script>
+</body>
+</html>

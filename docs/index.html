@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Proof you can re-run — security &amp; launch audit evidence</title>
+<meta name="description" content="A public lab with planted flaws, a full sample audit report, an offline self-check, and an anonymized passive study. Inspect the method, and re-run what is reproducible.">
+<style>
+:root{
+  /* tier 1: primitives */
+  --p-paper: oklch(0.955 0.006 250);
+  --p-paper-2: oklch(0.925 0.008 250);
+  --p-ink: oklch(0.26 0.02 265);
+  --p-ink-2: oklch(0.44 0.015 265);
+  --p-amber: oklch(0.75 0.13 78);
+  --p-amber-deep: oklch(0.52 0.1 68);
+  --p-line: oklch(0.85 0.008 255);
+  /* tier 2: semantic */
+  --bg: var(--p-paper);
+  --bg-raised: var(--p-paper-2);
+  --text: var(--p-ink);
+  --text-muted: var(--p-ink-2);
+  --accent: var(--p-amber);
+  --accent-ink: var(--p-amber-deep);
+  --line: var(--p-line);
+  /* tier 3: component */
+  --link: var(--accent-ink);
+  --rule: 1px solid var(--line);
+  --measure: 68ch;
+  --radius: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:17px/1.65 "Avenir Next","Trebuchet MS",Verdana,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;color:var(--text)}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.measure{max-width:var(--measure)}
+.muted{color:var(--text-muted)}
+.kicker{
+  font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-ink);font-weight:600;
+}
+
+/* header */
+.site-header{border-bottom:var(--rule);background:var(--bg)}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;padding-top:18px;padding-bottom:18px}
+.brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;color:var(--text);text-decoration:none}
+.brand:hover{color:var(--accent-ink)}
+.site-nav ul{display:flex;flex-wrap:wrap;list-style:none;gap:4px 8px;margin-left:auto}
+.site-nav a{
+  display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;
+  color:var(--text);text-decoration:none;font-size:15px;border-radius:6px;
+}
+.site-nav a:hover{background:var(--bg-raised);color:var(--accent-ink)}
+
+/* hero */
+.hero{padding:72px 0 56px;border-bottom:var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
+.hero h1{font-size:clamp(34px,4.6vw,54px);margin:14px 0 20px;max-width:16ch}
+.hero .sub{font-size:19px;line-height:1.6;color:var(--text-muted);max-width:58ch;margin-bottom:32px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px}
+.btn{
+  display:inline-flex;align-items:center;min-height:44px;padding:12px 22px;
+  border-radius:var(--radius);font-weight:600;font-size:16px;text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.btn-primary{background:var(--accent);color:oklch(0.22 0.03 70)}
+.btn-primary:hover{background:oklch(0.79 0.13 78);color:oklch(0.2 0.03 70)}
+.btn-ghost{border:1px solid var(--accent-ink);color:var(--accent-ink);background:transparent}
+.btn-ghost:hover{background:var(--bg-raised);color:var(--text)}
+.evidence-list{border-left:1px solid var(--accent);padding:6px 0 6px 24px}
+.evidence-list h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase;font-family:"Avenir Next","Trebuchet MS",Verdana,system-ui,sans-serif;font-weight:600;color:var(--accent-ink);margin-bottom:14px}
+.evidence-list ol{list-style:none}
+.evidence-list li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.evidence-list li:last-child{border-bottom:none}
+.evidence-list a{font-weight:600}
+
+/* sections */
+section.block{padding:64px 0;border-bottom:var(--rule)}
+section.block h2{font-size:clamp(26px,3vw,34px);margin:10px 0 20px}
+section.block p{margin-bottom:16px}
+section.block ul.plain{margin:0 0 16px;padding-left:22px}
+section.block ul.plain li{margin-bottom:8px}
+.tag{
+  display:inline-block;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;
+  padding:3px 12px;margin-bottom:14px;font-weight:600;
+}
+.note{
+  border-left:1px solid var(--accent);background:var(--bg-raised);
+  padding:14px 18px;margin:20px 0;border-radius:0 var(--radius) var(--radius) 0;
+  font-size:15.5px;
+}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 24px}
+.stat{border:var(--rule);border-radius:var(--radius);padding:12px 18px;background:var(--bg-raised);min-width:120px}
+.stat .num{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:700}
+.stat .lbl{font-size:13px;color:var(--text-muted)}
+
+/* tiers */
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+.tier{border:var(--rule);border-radius:var(--radius);padding:22px 20px;background:var(--bg-raised)}
+.tier h3{font-size:19px;margin-bottom:6px}
+.tier .price{font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:700;margin:4px 0 2px}
+.tier .tat{font-size:14px;color:var(--text-muted);margin-bottom:12px}
+.tier ul{padding-left:20px;font-size:15px}
+.tier li{margin-bottom:6px}
+
+/* footer */
+.site-footer{padding:56px 0 72px}
+.site-footer p{margin-bottom:16px}
+.foot-cta{margin-top:24px}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .hero{padding:52px 0 44px}
+  .site-nav ul{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+  <script type="module" crossorigin src="./assets/index-Bi8KGEIb.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">Vibe Audit — Evidence Center</a>
+    <nav class="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#lab">Lab</a></li>
+        <li><a href="#sample">Sample</a></li>
+        <li><a href="#self-check">Self-check</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#audit">Audit</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">Security &amp; launch audit · evidence first</p>
+        <h1>An audit you can check before you buy it.</h1>
+        <p class="sub">A public lab with planted flaws, a full sample report, an offline self-check, and an anonymized passive study. Inspect the method, and re-run what is reproducible.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./assets/sample-audit-report-full.pdf">Read the sample report</a>
+          <a class="btn btn-ghost" href="./selfcheck/index.html">Run the self-check</a>
+        </div>
+      </div>
+      <aside class="evidence-list" aria-label="Evidence on this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#lab">Public lab</a> — 5 real flaws, planted on purpose, with a full audit report.</li>
+          <li><a href="#sample">Full sample report</a> — anonymized as “App X”, a local exercise, not a client case.</li>
+          <li><a href="#self-check">Ship-Day Self-Check</a> — three checks, one file, runs offline.</li>
+          <li><a href="#research">Passive research</a> — 6 public Lovable-built apps, fully anonymized.</li>
+          <li><a href="#audit">The audit offer</a> — fixed tiers, audit only, everything in writing.</li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+
+  <section class="block" id="lab">
+    <div class="wrap measure">
+      <p class="kicker">Public lab</p>
+      <h2>vibe-audit-lab-mini</h2>
+      <p>A teaching app (Next.js 14, Supabase, Stripe) with 5 real flaws planted on purpose: 4× P0 and 1× P1 — missing RLS, a SECURITY DEFINER bypass, a service_role key in the frontend bundle, a webhook with no signature check and no idempotency, and a public storage bucket.</p>
+      <p>It ships with a full <code>AUDIT-REPORT.md</code>: reproduction steps, fix suggestions, a “doesn’t need fixing” list, and clear conclusions. Free to use.</p>
+      <div class="note"><strong>One warning:</strong> don’t deploy it anywhere public. The flaws are real.</div>
+      <ul class="plain">
+        <li><a href="https://github.com/gu-shen/vibe-audit-lab-mini" target="_blank" rel="noopener noreferrer">GitHub repository — vibe-audit-lab-mini</a></li>
+        <li><a href="https://github.com/gu-shen/vibe-audit-lab-mini/blob/main/AUDIT-REPORT.en.md" target="_blank" rel="noopener noreferrer">Full lab audit report — AUDIT-REPORT.en.md</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="sample">
+    <div class="wrap measure">
+      <p class="kicker">Full sample report</p>
+      <h2>What a finished audit looks like</h2>
+      <p>A complete audit report from a real local audit exercise. The app is anonymized as “App X” — <strong>not a client case</strong>, no production credentials, read-only repo review (Next.js 16, React 19, Supabase, Vercel).</p>
+      <div class="stats" aria-label="Findings summary">
+        <div class="stat"><div class="num">0</div><div class="lbl">P0</div></div>
+        <div class="stat"><div class="num">1</div><div class="lbl">P1</div></div>
+        <div class="stat"><div class="num">0</div><div class="lbl">P2</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl">P3 · no fix needed</div></div>
+      </div>
+      <p>The P1: a long-lived session token stored in localStorage.</p>
+      <p>The report says plainly what was proven, what wasn’t, and what wasn’t covered. That’s the same shape you’d get from a paid audit.</p>
+      <p><a href="./assets/sample-audit-report-full.pdf">Open the full sample report (PDF)</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="self-check">
+    <div class="wrap measure">
+      <p class="kicker">Ship-Day Self-Check</p>
+      <h2>Three checks to run before launch</h2>
+      <p>Three checks in one file: an RLS two-account test, a bundle secret search, and a webhook idempotency checklist. No backend, no signup, no analytics, no data collected — it runs offline.</p>
+      <div class="note">To be clear: it’s a self-check, not a security guarantee. Passive checks can’t see everything.</div>
+      <p><a href="./selfcheck/index.html">Open the self-check</a> — a single HTML file that runs entirely in your browser tab.</p>
+    </div>
+  </section>
+
+  <section class="block" id="research">
+    <div class="wrap measure">
+      <p class="kicker">Passive research</p>
+      <h2>6 public Lovable-built apps, read passively</h2>
+      <p>I read the public HTML and JS bundles of 6 publicly accessible Lovable-built apps. Passive only: no API probing, no login attempts, no user data touched.</p>
+      <p><strong>Result: 0 of 6 leaked real secrets</strong> — no sk_live keys, no Supabase service_role keys, no AKIA-style keys. Most of the 21 initially suspicious matches turned out to be variable names or platform deployment metadata after manual review.</p>
+      <p>Two things still worth checking on your own app: storage bucket access policies, and forms that ask users for sensitive credentials.</p>
+      <p class="muted">Limits, plainly: six apps is a small sample, public subdomains may skew toward mature projects, and passive reading can’t see server-side code or RLS policies. The apps are fully anonymized — no names, no domains, no identifying screenshots.</p>
+      <p><a href="./research/index.html">Read the full anonymized study</a> — method, screening table, and limitations.</p>
+    </div>
+  </section>
+
+  <section class="block" id="audit">
+    <div class="wrap">
+      <div class="measure">
+        <p class="kicker">The audit offer</p>
+        <h2>A written security &amp; launch audit for AI-built apps</h2>
+        <p>For apps built on Lovable / Bolt / Supabase. <strong>Audit only — no fixes included.</strong> What you get: a written report with evidence for every finding, a prioritized fix list, and a “doesn’t need fixing” list.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Starter</h3>
+          <div class="price">$299</div>
+          <div class="tat">3 days</div>
+          <ul>
+            <li>Full-repo audit</li>
+            <li>Prioritized fix list</li>
+            <li>“Doesn’t need fixing” list</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>Standard</h3>
+          <div class="price">$390</div>
+          <div class="tat">3 days</div>
+          <ul>
+            <li>Everything in Starter</li>
+            <li>Hands-on two-role privilege testing</li>
+            <li>Every P0/P1 with reproduction steps</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>Advanced</h3>
+          <div class="price">$490</div>
+          <div class="tat">4 days</div>
+          <ul>
+            <li>Everything in Standard</li>
+            <li>One re-verification pass after fixes</li>
+            <li>Written Q&amp;A after delivery</li>
+          </ul>
+        </div>
+      </div>
+      <div class="measure">
+        <p>If you continue with a fix package within 30 days, the audit fee is fully deducted from it. Fix scope and fixed price are confirmed separately, in writing, before any work starts.</p>
+        <p>Everything in writing, start to finish.</p>
+        <p><strong>What I won’t promise:</strong> launch outcomes, “secure” stamps, revenue, or results.</p>
+        <p class="cta-row" style="margin-top:24px">
+          <a class="btn btn-primary" href="https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2129181513847433712" target="_blank" rel="noopener noreferrer">Book the audit on Upwork</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap measure">
+      <p class="kicker">About Zp</p>
+      <h2>Same stack, own skin in the game</h2>
+      <p>I build and run my own SaaS on Next.js, Supabase, Stripe, and Vercel — the same stack I audit.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap measure">
+    <p>Everything on this page is either public evidence you can re-run — the lab, the self-check, the research method — or clearly labeled demo material, like the App X sample. None of it is a client result.</p>
+    <p>Questions, or want the written scope first? Message me on Upwork.</p>
+    <p class="foot-cta cta-row">
+      <a class="btn btn-ghost" href="https://www.upwork.com/services/product/development-it-a-security-and-launch-audit-of-your-lovable-or-bolt-app-2129181513847433712" target="_blank" rel="noopener noreferrer">Message me on Upwork</a>
+    </p>
+    <p class="muted" style="margin-top:32px;font-size:14px">Static page · no backend · no accounts · no analytics · no external fonts or scripts.</p>
+  </div>
+</footer>
+
+</body>
+</html>
