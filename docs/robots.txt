@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gu-shen.github.io/vibe-audit-lab-mini/sitemap.xml
