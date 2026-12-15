@@ -140,6 +140,7 @@ section.block ul.plain li{margin-bottom:8px}
       <ul>
         <li><a href="#lab">Lab</a></li>
         <li><a href="#sample">Sample</a></li>
+        <li><a href="#repair">Repair</a></li>
         <li><a href="#self-check">Self-check</a></li>
         <li><a href="#research">Research</a></li>
         <li><a href="#audit">Audit</a></li>
@@ -166,6 +167,7 @@ section.block ul.plain li{margin-bottom:8px}
         <ol>
           <li><a href="#lab">Public lab</a> — 5 real flaws, planted on purpose, with a full audit report.</li>
           <li><a href="#sample">Full sample report</a> — anonymized as “App X”, a local exercise, not a client case.</li>
+          <li><a href="#repair">Repair case</a> — a local repair exercise on my own SaaS: fix, then re-verify.</li>
           <li><a href="#self-check">Ship-Day Self-Check</a> — three checks, one file, runs offline.</li>
           <li><a href="#research">Passive research</a> — 6 public Lovable-built apps, fully anonymized.</li>
           <li><a href="#audit">The audit offer</a> — fixed tiers, audit only, everything in writing.</li>
@@ -202,6 +204,19 @@ section.block ul.plain li{margin-bottom:8px}
       <p>The P1: a long-lived session token stored in localStorage.</p>
       <p>The report says plainly what was proven, what wasn’t, and what wasn’t covered. That’s the same shape you’d get from a paid audit.</p>
       <p><a href="./assets/sample-audit-report-full.pdf">Open the full sample report (PDF)</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="repair">
+    <div class="wrap measure">
+      <p class="kicker">Repair case</p>
+      <h2>Diagnose. Repair. Re-verify.</h2>
+      <p>A repair exercise on my own SaaS — a local exercise, <strong>not a client project</strong>, and not deployed.</p>
+      <p><strong>The finding:</strong> the original audit flagged a P1 — Supabase session tokens stored in localStorage.</p>
+      <p><strong>The repair:</strong> session tokens moved to HttpOnly cookies behind a same-origin server-side proxy, with table and method allowlists, server-side refresh on expiry or 401, and cookie clearing on failure or logout.</p>
+      <p><strong>The verification:</strong> independent <code>npm run lint</code> and <code>npm run build</code> pass, and 39/39 HTTP-level auth tests pass — run against a real Next.js production server with a local mock and fake tokens.</p>
+      <p class="muted">Limits, plainly: real-browser UI not verified, real RLS not verified, concurrent races not verified, and the app is not deployed.</p>
+      <p><a href="./assets/session-repair-case.pdf">Read the full repair case (PDF)</a></p>
     </div>
   </section>
 
