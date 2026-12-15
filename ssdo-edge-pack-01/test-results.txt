@@ -1,0 +1,41 @@
+=== SSDO Edge Pack 01 — actual execution output ===
+Date: 2026-12-15T14:35:13.632Z
+Node: v24.21.0
+Engine: PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit
+
+--- Apply migration.sql twice to the same database ---
+Both migrations applied successfully.
+
+=== EDGE-1: default view-owner evaluation bypasses base-table RLS ===
+profiles rows: user_id=authenticated and user_id=other; policy: user_id = current_user
+Current role: authenticated
+Direct base-table query: 1 row(s) -> [{"user_id":"authenticated","role":"user"}]
+  [PASS] EDGE-1a direct query is restricted by RLS to the current role row
+Default view (security_invoker=false): 2 row(s) -> [{"user_id":"authenticated","role":"user"},{"user_id":"other","role":"user"}]
+  [PASS] EDGE-1b default view bypasses base-table RLS and exposes both rows
+Invoker view (security_invoker=true): 1 row(s) -> [{"user_id":"authenticated","role":"user"}]
+  [PASS] EDGE-1c security_invoker=true restores RLS filtering
+
+=== EDGE-2: SECURITY DEFINER temporary-table shadowing ===
+Current role: authenticated
+Session search_path: public (pg_temp is implicitly first when present)
+[Real row] flawed current_profile_role(): [{"role":"user"}]
+  [PASS] EDGE-2a flawed function returns the real user role before shadowing
+Action: authenticated creates pg_temp.profiles with a forged role=admin row
+[Forged row] flawed current_profile_role(): [{"role":"admin"}]
+  [PASS] EDGE-2b temporary table shadows public.profiles and returns forged admin
+[Repair A: schema-qualified + pinned path]: [{"role":"user"}]
+  [PASS] EDGE-2c schema-qualified repair is not affected by the temporary table
+[Control B: pinned path only, unqualified table]: [{"role":"admin"}]
+  Observed: pinning search_path alone does not stop pg_temp shadowing; schema qualification is necessary.
+
+=== EDGE-3: self-referencing RLS policy recursion ===
+statement_timeout=3s is only a safeguard; the recursion error should be immediate.
+Current role: authenticated
+Observed error (SQLSTATE 42P17): infinite recursion detected in policy for relation "recursion_demo"
+  [PASS] EDGE-3a actual infinite-recursion policy error is raised
+  [PASS] EDGE-3b failure is recursion detection, not a statement timeout
+
+=== Summary ===
+PASS: 8  FAIL: 0
+Result: all three edge cases produced the expected executable evidence in PGlite 0.6.3 / PostgreSQL 19.0 wasm.

@@ -152,6 +152,7 @@ section.block ul.plain li{margin-bottom:8px}
         <li><a href="#repair">Repair</a></li>
         <li><a href="#self-check">Self-check</a></li>
         <li><a href="#research">Research</a></li>
+        <li><a href="#tool-test">Tool test</a></li>
         <li><a href="#audit">Audit</a></li>
       </ul>
     </nav>
@@ -179,6 +180,7 @@ section.block ul.plain li{margin-bottom:8px}
           <li><a href="#repair">Repair case</a> — a local repair exercise on my own SaaS: fix, then re-verify.</li>
           <li><a href="#self-check">Ship-Day Self-Check</a> — three checks, one file, runs offline.</li>
           <li><a href="#research">Passive research</a> — 6 public Lovable-built apps, fully anonymized.</li>
+          <li><a href="#tool-test">External tool test</a> — SSDO’s public 3/3 SQL/DB result, with its scope.</li>
           <li><a href="#audit">The audit offer</a> — fixed tiers, audit only, everything in writing.</li>
         </ol>
       </aside>
@@ -248,6 +250,16 @@ section.block ul.plain li{margin-bottom:8px}
       <p>Two things still worth checking on your own app: storage bucket access policies, and forms that ask users for sensitive credentials.</p>
       <p class="muted">Limits, plainly: six apps is a small sample, public subdomains may skew toward mature projects, and passive reading can’t see server-side code or RLS policies. The apps are fully anonymized — no names, no domains, no identifying screenshots.</p>
       <p><a href="./research/index.html">Read the full anonymized study</a> — method, screening table, and limitations.</p>
+    </div>
+  </section>
+
+  <section class="block" id="tool-test">
+    <div class="wrap measure">
+      <p class="kicker">External tool test</p>
+      <h2>SSDO checker vs. the public lab</h2>
+      <p>Abduljabbar Sani ran <a href="https://solunex-ssdo.tech/ide" target="_blank" rel="noopener noreferrer">SSDO (Solunex Smart Data/Database Organizer)</a> against the public lab and publicly reported catching <strong>3/3 of the SQL/DB flaws</strong> — including VULN-1 (<code>public.notes</code> missing RLS) and VULN-2 (<code>export_all_profiles()</code> SECURITY DEFINER bypassing RLS), both rated CRITICAL. <a href="https://www.indiehackers.com/post/i-hid-80-of-my-db-platform-behind-one-headline-rebuilt-the-homepage-to-show-all-9-zero-row-tools-from-rls-locks-to-api-codegen-drift-D5shPUAf1ndEsnMudrlo" target="_blank" rel="noopener noreferrer">See the public discussion</a>.</p>
+      <div class="note"><strong>Scope and status:</strong> SSDO’s reported result is scoped to static SQL/schema/RLS analysis, with zero rows read. It is the author’s publicly reported result — not an independent certification, a client testimonial, a partnership, or an endorsement of my service. A full manual audit also covers frontend build output, runtime behavior, and business logic.</div>
+      <p><strong>Second-round material:</strong> <a href="https://github.com/gu-shen/vibe-audit-lab-mini/tree/main/ssdo-edge-pack-01" target="_blank" rel="noopener noreferrer">SSDO Edge Pack 01</a> — three executable PostgreSQL/RLS edge cases with synthetic data and an answer key. This is new test material, not an SSDO result.</p>
     </div>
   </section>
 

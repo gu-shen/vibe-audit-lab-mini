@@ -1,0 +1,13 @@
+{
+  "name": "ssdo-edge-pack-01",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three executable PostgreSQL/RLS edge cases in PGlite, with synthetic data and an answer key",
+  "type": "module",
+  "scripts": {
+    "test": "node run-tests.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}
