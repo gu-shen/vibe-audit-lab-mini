@@ -1,5 +1,7 @@
 # vibe-audit-lab-mini
 
+[Open the public evidence center](https://gu-shen.github.io/vibe-audit-lab-mini/)
+
 [English README](./README.en.md)
 
 教学靶场：一个**故意包含 5 个真实缺陷**的 Next.js 14 / Supabase / Stripe 演示应用，用于复验安全审计能力与教学演示。

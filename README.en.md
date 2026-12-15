@@ -1,5 +1,7 @@
 # vibe-audit-lab-mini
 
+[Open the public evidence center](https://gu-shen.github.io/vibe-audit-lab-mini/)
+
 Teaching lab: a Next.js 14 / Supabase / Stripe demo app that **deliberately contains 5 real flaws**, built for re-verifying security-audit skills and for teaching demos.
 
 > Warning: this repository is an intentional "vulnerability lab". **Do not deploy it to any public environment. Do not copy its patterns into real projects.** All keys, credentials and card numbers are masked example values — no real secrets exist here.
